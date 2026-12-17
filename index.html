@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ታሬ ፈጣን ቢንጎ | Tare Fast Bingo</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #060d18;
+      --bg-card: #0e192b;
+      --bg-card-2: #14233b;
+      --gold: #f5b921;
+      --gold-2: #ffd966;
+      --emerald: #10b981;
+      --cyan: #22d3ee;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(245, 185, 33, 0.25);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Ethiopic', sans-serif; }
+    body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at top, #122440 0%, var(--bg-dark) 72%);
+      color: var(--text); min-height: 100vh; padding-bottom: 92px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(6, 13, 24, 0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold), #b45309);
+      color: #060d18; font-weight: 900; ; box-shadow: 0 0 14px rgba(245, 185, 33, 0.3);
+    }
+    .brand-title { font-weight: 800; font-size: 14px; color: var(--gold-2); line-height: 1.15; }
+    .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .wallet-pill {
+      background: var(--bg-card-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px;
+      font-weight: 700; color: var(--gold-2); white-space: nowrap;
+    }
+    .lang-btn {
+      background: var(--bg-card-2); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35);
+      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800;
+    }
+    .container { max-width: 740px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: linear-gradient(180deg, rgba(16,29,51,0.92), rgba(10,19,34,0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 800; color: var(--gold-2);
+      margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .welcome-hero {
+      background: linear-gradient(135deg, rgba(245,185,33,0.25), rgba(16,185,129,0.2), rgba(34,211,238,0.14));
+      border: 1px solid rgba(245,185,33,0.5); border-radius: 16px;
+      padding: 16px; margin-bottom: 12px; text-align: center;
+      box-shadow: 0 8px 22px rgba(245,185,33,0.12);
+    }
+    .welcome-title { font-size: 18px; font-weight: 900; color: var(--gold-2); margin-bottom: 4px; }
+    .welcome-sub { font-size: 13px; color: #ecfdf5; font-weight: 700; }
+    .big-countdown-box {
+      background: linear-gradient(135deg, rgba(245,185,33,0.28), rgba(34,211,238,0.2), rgba(16,185,129,0.18));
+      border: 2px solid var(--gold); border-radius: 18px; padding: 18px;
+      text-align: center; margin-bottom: 12px;
+      box-shadow: 0 0 30px rgba(245,185,33,0.24);
+    }
+    .big-count-num {
+      font-size: 58px; font-weight: 900; color: var(--gold-2); line-height: 1.05;
+      text-shadow: 0 0 24px rgba(245,185,33,0.65);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .mode-btn {
+      background: var(--bg-card-2); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text); border-radius: 12px; padding: 10px; text-align: left;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .mode-btn.active {
+      border-color: var(--gold); background: rgba(245,185,33,0.18); color: var(--gold-2);
+    }
+    .mode-name { font-size: 13px; font-weight: 800; }
+    .mode-desc { font-size: 11px; color: var(--muted); }
+    .stat-box {
+      background: rgba(7,15,28,0.75); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 13px; padding: 10px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .gold-txt { color: var(--gold-2); }
+    .emerald-txt { color: var(--emerald); }
+    .cyan-txt { color: var(--cyan); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid rgba(148,163,184,0.25); background: #060d18;
+      color: var(--text); font-size: 14px; outline: none; margin-bottom: 10px;
+    }
+    input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245,185,33,0.15); }
+    button {
+      cursor: pointer; border: none; border-radius: 12px; padding: 10px 14px;
+      font-weight: 700; font-size: 13px; transition: transform 0.08s ease, opacity 0.2s, box-shadow 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-2), var(--gold), #d97706); color: #050b14; box-shadow: 0 4px 14px rgba(245,185,33,0.25); }
+    .btn-emerald { background: linear-gradient(135deg, #34d399, var(--emerald)); color: #04130d; box-shadow: 0 4px 14px rgba(16,185,129,0.25); }
+    .btn-cyan { background: linear-gradient(135deg, #67e8f9, var(--cyan)); color: #04181d; }
+    .btn-danger { background: linear-gradient(135deg, #f87171, var(--danger)); color: #fff; }
+    .btn-ghost { background: var(--bg-card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .btn-full { width: 100%; }
+    .called-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, rgba(245,185,33,0.2), rgba(34,211,238,0.14));
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .ball {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, var(--gold-2) 32%, var(--gold) 68%, #92400e);
+      color: #050b14; font-weight: 900; font-size: 22px;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(245,185,33,0.55);
+    }
+    .winner-alert {
+      background: linear-gradient(135deg, rgba(16,185,129,0.26), rgba(245,185,33,0.24));
+      border: 1px solid rgba(16,185,129,0.75); border-radius: 16px;
+      padding: 13px; margin-bottom: 12px; color: #ecfdf5;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.18);
+    }
+    .winner-mini-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      max-width: 240px; margin-top: 8px;
+    }
+    .w-cell {
+      padding: 6px 2px; border-radius: 6px; text-align: center;
+      font-size: 11px; font-weight: 800; background: rgba(7,15,28,0.75);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .w-cell.hit { background: var(--emerald); color: #04130d; border-color: #a7f3d0; }
+    .history-pills { display: flex; flex-wrap: wrap; gap: 5px; max-height: 70px; overflow-y: auto; }
+    .pill {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: var(--bg-card-2); color: var(--gold-2); border: 1px solid rgba(245,185,33,0.28);
+    }
+    .bingo-header { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
+    .bingo-letter {
+      text-align: center; font-weight: 900; font-size: 16px; padding: 7px 0;
+      border-radius: 9px; background: linear-gradient(135deg, rgba(245,185,33,0.25), rgba(245,185,33,0.1));
+      color: var(--gold-2); border: 1px solid rgba(245,185,33,0.25);
+    }
+    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .cell {
+      aspect-ratio: 1 / 1; border-radius: 11px; background: var(--bg-card-2);
+      border: 1px solid rgba(255,255,255,0.08); display: grid; place-items: center;
+      font-weight: 800; font-size: 14px; color: var(--text); user-select: none;
+    }
+    .cell.free { background: rgba(34,211,238,0.2); color: var(--cyan); font-size: 11px; border-color: rgba(34,211,238,0.4); }
+    .cell.marked {
+      background: linear-gradient(135deg, #34d399, var(--emerald));
+      color: #03150e; border-color: #a7f3d0; box-shadow: 0 0 12px rgba(16,185,129,0.35);
+    }
+    .cartela-list {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      max-height: 205px; overflow-y: auto; padding: 6px;
+      background: #060d18; border-radius: 13px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .c-btn {
+      padding: 7px 4px; font-size: 12px; border-radius: 9px;
+      background: var(--bg-card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .c-btn.selected { background: var(--gold); color: #050b14; font-weight: 900; }
+    .c-btn.mine { background: rgba(16,185,129,0.28); color: #a7f3d0; border-color: var(--emerald); }
+    .c-btn.taken { background: rgba(239,68,68,0.22); color: #fca5a5; cursor: not-allowed; }
+    .my-cartelas-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .my-c-chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: var(--bg-card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.14);
+    }
+    .my-c-chip.active { background: linear-gradient(135deg, #67e8f9, var(--cyan)); color: #04181d; border-color: var(--cyan); }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(5, 11, 20, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 2px;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.5);
+    }
+    .nav-btn {
+      background: transparent; color: var(--muted); padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px;
+    }
+    .nav-btn.active { color: var(--gold-2); }
+    .req-item {
+      background: var(--bg-card-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 12px;
+    }
+    .req-item img { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 8px; display: block; }
+    .alert {
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 10px;
+      background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.32); color: #cffafe;
+    }
+    .alert-warn {
+      background: rgba(245,185,33,0.14); border-color: rgba(245,185,33,0.38); color: var(--gold-2);
+    }
+    .alert-danger {
+      background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fecaca;
+    }
+    .hidden { display: none !important; }
+    .badge-status {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    }
+    .st-pending { background: rgba(245,185,33,0.22); color: var(--gold-2); }
+    .st-approved { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .st-rejected { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .sec-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-card-2); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+    }
+    .chat-box {
+      max-height: 220px; overflow-y: auto; background: #060d18;
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 13px;
+      padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg-bubble { padding: 8px 11px; border-radius: 11px; font-size: 12px; line-height: 1.45; }
+    .msg-user { background: rgba(245,185,33,0.2); color: var(--gold-2); align-self: flex-end; max-width: 85%; }
+    .msg-ai { background: var(--bg-card-2); color: var(--text); align-self: flex-start; max-width: 90%; border: 1px solid rgba(34,211,238,0.25); }
+    .msg-room { background: rgba(19,35,61,0.95); border: 1px solid rgba(245,185,33,0.2); border-radius: 11px; padding: 8px 10px; }
+    .msg-room-head { display:flex; justify-content:space-between; font-size:10px; color:var(--cyan); font-weight:800; margin-bottom:2px; }
+    .msg-room-body { font-size:12px; color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">75</div>
+      <div>
+        <div class="brand-title" id="uiBrandTitle">ታሬ ፈጣን ቢንጎ</div>
+        <div class="brand-sub" id="tgUserLabel">@tare_fast_bingo_bot • <span id="syncStatus">Syncing...</span></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">EN / አማ</button>
+      <div class="wallet-pill" id="topBalance">0.00 ብር</div>
+      <button id="logoutBtn" class="btn-ghost hidden" style="padding:5px 8px;font-size:11px;" onclick="logoutPlayer()">ውጣ</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="authCard" class="card">
+      <div class="welcome-hero">
+        <div class="welcome-title" id="uiWelcomeTitle">እንኳን ወደ ታሬ ቢንጎ በሰላም መጡ</div>
+        <div class="welcome-sub" id="uiWelcomeSub">ትልልቅ ሽልማቶች ተዘጋጅተዋል</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button type="button" id="modeLoginBtn" class="btn-gold" onclick="setAuthMode('login')">ግባ (Login)</button>
+        <button type="button" id="modeRegisterBtn" class="btn-ghost" onclick="setAuthMode('register')">ተመዝገብ (Register)</button>
+      </div>
+
+      <div id="loginFormBox">
+        <div class="alert" id="uiLoginHint">
+          ቀድሞ በተመዘገቡበት ስልክ ቁጥር እና ፓስወርድ ይግቡ። አዲስ ተጫዋች ከሆኑ <strong>"ተመዝገብ"</strong> ይጫኑ።
+        </div>
+        <label for="loginPhone" id="uiLoginPhoneLbl">ስልክ ቁጥር (10 ዲጂት)</label>
+        <input id="loginPhone" type="tel" maxlength="10" placeholder="0912345678" />
+        <label for="loginPass" id="uiLoginPassLbl">ፓስወርድ</label>
+        <input id="loginPass" type="password" placeholder="********" />
+        <button class="btn-gold btn-full" id="uiLoginBtn" onclick="loginPlayer()">ወደ ጨዋታ ግባ</button>
+      </div>
+
+      <div id="registerFormBox" class="hidden">
+        <div class="alert" id="uiRegHint">
+          ትክክለኛ ባለ 10 ዲጂት ስልክ ቁጥር፣ ስም እና ፓስወርድ ያስገቡ። አካውንትዎ በ <code>0.00 ብር</code> ይከፈታል።
+        </div>
+        <label for="regPhone" id="uiRegPhoneLbl">ስልክ ቁጥር (10 ዲጂት)</label>
+        <input id="regPhone" type="tel" maxlength="10" placeholder="0912345678" />
+        <label for="regName" id="uiRegNameLbl">የተጫዋች ስም</label>
+        <input id="regName" type="text" placeholder="ሙሉ ስምዎን ያስገቡ" />
+        <label for="regPass" id="uiRegPassLbl">ፓስወርድ (ቢያንስ 4 ፊደል/ቁጥር)</label>
+        <input id="regPass" type="password" placeholder="********" />
+        <button class="btn-emerald btn-full" id="uiRegBtn" onclick="registerPlayer()">ተመዝገብ እና ክፈት</button>
+      </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+      <div id="bannedBanner" class="alert alert-danger hidden">
+        <strong>አካውንትዎ ታግዷል!</strong> በአድሚኑ ውሳኔ በጊዜያዊነት መጫወት ወይም ግብይት ማድረግ አይችሉም።
+      </div>
+
+      <div id="tab-play">
+        <div id="preStartCountdownBox" class="big-countdown-box hidden">
+          <div style="font-size:17px;font-weight:900;color:#fff;" id="uiPreStartTitle">ካርቴላ ይምረጡ</div>
+          <div class="big-count-num" id="preStartCountNum">20</div>
+          <div style="font-size:12px;color:var(--gold-2);" id="uiPreStartSub">የ20 ሰከንድ ቆጣሪ — ጨዋታው ከመጀመሩ በፊት ካርቴላ ይምረጡ!</div>
+        </div>
+
+        <div id="globalWinnerBanner" class="winner-alert hidden"></div>
+
+        <div id="gameStatusBanner" class="alert alert-warn">
+          ጨዋታው በአሁኑ ሰዓት ዝግ ነው።
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span><span id="uiRoomTitle">የቀጥታ ጨዋታ ክፍል</span> #<span id="roundNumber">1</span></span>
+            <span id="roomPhaseBadge" class="badge-status st-pending">ዝግ</span>
+          </div>
+
+          <div class="stat-box" style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div class="stat-label" id="uiModeLbl">አድሚኑ የመረጠው የጨዋታ ዓይነት</div>
+              <div style="font-size:14px; font-weight:800; color:var(--cyan); margin-top:2px;" id="playerActiveModeTitle">መደበኛ መስመር</div>
+            </div>
+            <div style="font-size:11px; color:var(--muted); text-align:right; max-width:52%;" id="playerActiveModeDesc">
+              አንድ ሙሉ አግድም፣ ቋሚ ወይም ሰያፍ መስመር
+            </div>
+          </div>
+
+          <div class="grid-3"-bottom: 10
